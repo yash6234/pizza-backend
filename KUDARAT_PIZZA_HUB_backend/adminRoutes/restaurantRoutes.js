@@ -31,6 +31,6 @@ const upload = multer({
 });
 
 router.get("/view/:data", ViewRestaurant);
-router.get("/edit/:data", upload.fields([{ name: "logo", maxCount: 1 }]), EditRestaurant);
+router.post("/edit", upload.fields([{ name: "logo", maxCount: 1 }]), EditRestaurant);
 
 module.exports = router;

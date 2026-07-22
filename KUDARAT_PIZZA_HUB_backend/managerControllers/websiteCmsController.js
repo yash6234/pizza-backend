@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { encryptData } = require("../utils/enc_dec_manager");
 const { logger } = require("../utils/logger");
-const { validateManagerRequest } = require("../middlewares/managerValidation");
+const { validateManagerRequest, validateManagerRequestPost } = require("../middlewares/managerValidation");
 const { MODULES, requirePermission } = require("../middlewares/checkPermission");
 const Gallery = require("../models/Gallery");
 const Offer = require("../models/Offer");
@@ -40,10 +40,20 @@ const authorizeCms = async (req, res) => {
   return result;
 };
 
+const authorizeCmsPost = async (req, res) => {
+  const result = await validateManagerRequestPost(req, res);
+  if (result.error) return { error: true, status: result.status, message: result.message };
+
+  const permissionCheck = requirePermission(result.user, MODULES.WEBSITE_CMS);
+  if (permissionCheck.error) return permissionCheck;
+
+  return { ...result, data: result.managerData };
+};
+
 const AddGalleryImage = async (req, res) => {
   try {
     logger.info("Add Gallery Image request received from Manager");
-    const auth = await authorizeCms(req, res);
+    const auth = await authorizeCmsPost(req, res);
     if (auth.error) return res.status(auth.status).json({ message: auth.message });
 
     const payload = auth.data || {};
@@ -79,7 +89,7 @@ const ListGallery = async (req, res) => {
 const AddOffer = async (req, res) => {
   try {
     logger.info("Add Offer request received from Manager");
-    const auth = await authorizeCms(req, res);
+    const auth = await authorizeCmsPost(req, res);
     if (auth.error) return res.status(auth.status).json({ message: auth.message });
 
     const payload = auth.data || {};

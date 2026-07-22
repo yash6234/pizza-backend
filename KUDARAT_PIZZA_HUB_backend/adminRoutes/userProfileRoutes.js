@@ -31,7 +31,7 @@ const upload = multer({
 });
 
 router.get("/view/:data", ViewProfile);
-router.get("/edit/:data", upload.fields([{ name: "photo", maxCount: 1 }]), EditProfile);
+router.post("/edit", upload.fields([{ name: "photo", maxCount: 1 }]), EditProfile);
 router.get("/change-password/:data", ChangePassword);
 
 module.exports = router;

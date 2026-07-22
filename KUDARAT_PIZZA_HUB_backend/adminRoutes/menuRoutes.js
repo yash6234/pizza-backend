@@ -33,13 +33,13 @@ const upload = multer({
 
 const imageUpload = upload.fields([{ name: "image", maxCount: 1 }]);
 
-router.get("/category/add/:data", imageUpload, AddCategory);
-router.get("/category/edit/:data", imageUpload, EditCategory);
+router.post("/category/add", imageUpload, AddCategory);
+router.post("/category/edit", imageUpload, EditCategory);
 router.get("/category/remove/:data", RemoveCategory);
 router.get("/category/list/:data", ListCategories);
 
-router.get("/item/add/:data", imageUpload, AddItem);
-router.get("/item/edit/:data", imageUpload, EditItem);
+router.post("/item/add", imageUpload, AddItem);
+router.post("/item/edit", imageUpload, EditItem);
 router.get("/item/remove/:data", RemoveItem);
 router.get("/item/list/:data", ListItems);
 

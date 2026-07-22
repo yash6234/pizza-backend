@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { encryptData } = require("../utils/enc_dec_admin");
 const { logger } = require("../utils/logger");
-const { validateAdminRequest } = require("../middlewares/adminValidation");
+const { validateAdminRequest, validateAdminRequestPost } = require("../middlewares/adminValidation");
 const Restaurant = require("../models/Restaurant");
 
 const LOGO_UPLOAD_DIR = path.join(__dirname, "../uploads/restaurant_logo");
@@ -70,12 +70,12 @@ const ViewRestaurant = async (req, res) => {
 const EditRestaurant = async (req, res) => {
   try {
     logger.info("Edit Restaurant request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) {
       return res.status(result.status).json({ message: result.message });
     }
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
 
     let restaurant = await Restaurant.findOne({ delete: false });
     if (!restaurant) {

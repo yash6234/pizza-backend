@@ -143,4 +143,18 @@ const LowStockAlerts = async (req, res) => {
   }
 };
 
-module.exports = { StockIn, StockOut, RecordConsumption, AdjustStock, ListLogs, LowStockAlerts };
+const ListItems = async (req, res) => {
+  try {
+    logger.info("List Inventory Items request received from Manager");
+    const result = await validateManagerRequest(req, res);
+    if (result.error) return res.status(result.status).json({ message: result.message });
+
+    const items = await InventoryItem.find({ delete: false, active: true }).populate("category_id", "name").sort({ name: 1 }).lean();
+    return res.status(200).json({ message: "Inventory items fetched successfully", data: encryptData(items) });
+  } catch (error) {
+    logger.error(`ListItems error: ${error.message}`);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+module.exports = { StockIn, StockOut, RecordConsumption, AdjustStock, ListLogs, LowStockAlerts, ListItems };

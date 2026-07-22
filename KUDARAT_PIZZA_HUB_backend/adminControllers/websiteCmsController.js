@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { encryptData } = require("../utils/enc_dec_admin");
 const { logger } = require("../utils/logger");
-const { validateAdminRequest } = require("../middlewares/adminValidation");
+const { validateAdminRequest, validateAdminRequestPost } = require("../middlewares/adminValidation");
 const Gallery = require("../models/Gallery");
 const Offer = require("../models/Offer");
 
@@ -40,10 +40,10 @@ const deleteImageIfExists = (dir, fileName) => {
 const AddGalleryImage = async (req, res) => {
   try {
     logger.info("Add Gallery Image request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) return res.status(result.status).json({ message: result.message });
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
     const image = new Gallery({
       caption: toOptionalString(payload.caption),
       display_order: Number(payload.display_order) || 0,
@@ -104,10 +104,10 @@ const ListGallery = async (req, res) => {
 const AddOffer = async (req, res) => {
   try {
     logger.info("Add Offer request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) return res.status(result.status).json({ message: result.message });
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
     const title = toOptionalString(payload.title);
     if (!title) return res.status(400).json({ message: "title is required" });
 
@@ -134,10 +134,10 @@ const AddOffer = async (req, res) => {
 const EditOffer = async (req, res) => {
   try {
     logger.info("Edit Offer request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) return res.status(result.status).json({ message: result.message });
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
     const offer = await Offer.findOne({ _id: payload.offer_id, delete: false });
     if (!offer) return res.status(404).json({ message: "Offer not found" });
 

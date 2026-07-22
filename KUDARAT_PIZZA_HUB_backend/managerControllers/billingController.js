@@ -369,8 +369,37 @@ const ListBills = async (req, res) => {
   }
 };
 
+const ListPaymentMethods = async (req, res) => {
+  try {
+    logger.info("List Payment Methods request received from Manager");
+    const result = await validateManagerRequest(req, res);
+    if (result.error) return res.status(result.status).json({ message: result.message });
+
+    const methods = await PaymentMethod.find({ delete: false, active: true }).lean();
+    return res.status(200).json({ message: "Payment methods fetched successfully", data: encryptData(methods) });
+  } catch (error) {
+    logger.error(`ListPaymentMethods error: ${error.message}`);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+const ListTaxConfigs = async (req, res) => {
+  try {
+    logger.info("List Tax Configs request received from Manager");
+    const result = await validateManagerRequest(req, res);
+    if (result.error) return res.status(result.status).json({ message: result.message });
+
+    const configs = await TaxConfig.find({ delete: false, active: true }).lean();
+    return res.status(200).json({ message: "Tax configs fetched successfully", data: encryptData(configs) });
+  } catch (error) {
+    logger.error(`ListTaxConfigs error: ${error.message}`);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
 module.exports = {
   CreateBill, AddItem, UpdateItem, RemoveItem,
   ApplyDiscount, ApplyTax, AddNote,
   RecordPayment, CancelBill, GetBill, ListBills,
+  ListPaymentMethods, ListTaxConfigs,
 };

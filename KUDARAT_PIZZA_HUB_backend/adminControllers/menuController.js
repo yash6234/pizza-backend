@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { encryptData } = require("../utils/enc_dec_admin");
 const { logger } = require("../utils/logger");
-const { validateAdminRequest } = require("../middlewares/adminValidation");
+const { validateAdminRequest, validateAdminRequestPost } = require("../middlewares/adminValidation");
 const MenuCategory = require("../models/MenuCategory");
 const MenuItem = require("../models/MenuItem");
 
@@ -41,10 +41,10 @@ const deleteImageIfExists = (dir, fileName) => {
 const AddCategory = async (req, res) => {
   try {
     logger.info("Add Menu Category request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) return res.status(result.status).json({ message: result.message });
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
     const name = toOptionalString(payload.name);
     if (!name) return res.status(400).json({ message: "name is required" });
 
@@ -75,10 +75,10 @@ const AddCategory = async (req, res) => {
 const EditCategory = async (req, res) => {
   try {
     logger.info("Edit Menu Category request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) return res.status(result.status).json({ message: result.message });
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
     const category = await MenuCategory.findOne({ _id: payload.category_id, delete: false });
     if (!category) return res.status(404).json({ message: "Menu category not found" });
 
@@ -153,10 +153,10 @@ const ListCategories = async (req, res) => {
 const AddItem = async (req, res) => {
   try {
     logger.info("Add Menu Item request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) return res.status(result.status).json({ message: result.message });
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
     const name = toOptionalString(payload.name);
     const price = Number(payload.price);
 
@@ -200,10 +200,10 @@ const AddItem = async (req, res) => {
 const EditItem = async (req, res) => {
   try {
     logger.info("Edit Menu Item request received from Admin");
-    const result = await validateAdminRequest(req, res);
+    const result = await validateAdminRequestPost(req, res);
     if (result.error) return res.status(result.status).json({ message: result.message });
 
-    const payload = result.data || {};
+    const payload = result.adminData || {};
     const item = await MenuItem.findOne({ _id: payload.item_id, delete: false });
     if (!item) return res.status(404).json({ message: "Menu item not found" });
 

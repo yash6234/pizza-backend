@@ -139,4 +139,29 @@ const ListReservations = async (req, res) => {
   }
 };
 
-module.exports = { CheckAvailability, CreateReservation, CancelReservation, ListReservations };
+const setReservationStatus = (status) => async (req, res) => {
+  try {
+    logger.info(`Set Reservation Status (${status}) request received from Manager`);
+    const result = await validateManagerRequest(req, res);
+    if (result.error) return res.status(result.status).json({ message: result.message });
+
+    const payload = result.data || {};
+    const reservation = await Reservation.findOne({ _id: payload.reservation_id, delete: false });
+    if (!reservation) return res.status(404).json({ message: "Reservation not found" });
+
+    reservation.status = status;
+    await reservation.save();
+
+    logger.info(`AUDIT_EVENT: Reservation Status Changed to ${status} - ${result.user.email} - ${reservation._id}`);
+    return res.status(200).json({ message: `Reservation marked ${status}`, data: encryptData(reservation) });
+  } catch (error) {
+    logger.error(`setReservationStatus(${status}) error: ${error.message}`);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+module.exports = {
+  CheckAvailability, CreateReservation, CancelReservation, ListReservations,
+  MarkSeated: setReservationStatus("seated"),
+  MarkCompleted: setReservationStatus("completed"),
+};

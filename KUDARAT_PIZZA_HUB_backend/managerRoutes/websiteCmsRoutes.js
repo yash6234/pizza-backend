@@ -29,9 +29,9 @@ const upload = multer({
 
 const imageUpload = upload.fields([{ name: "image", maxCount: 1 }]);
 
-router.get("/gallery/add/:data", imageUpload, AddGalleryImage);
+router.post("/gallery/add", imageUpload, AddGalleryImage);
 router.get("/gallery/list/:data", ListGallery);
-router.get("/offer/add/:data", imageUpload, AddOffer);
+router.post("/offer/add", imageUpload, AddOffer);
 router.get("/offer/list/:data", ListOffers);
 
 module.exports = router;

@@ -4,6 +4,7 @@ const {
   CreateBill, AddItem, UpdateItem, RemoveItem,
   ApplyDiscount, ApplyTax, AddNote,
   RecordPayment, CancelBill, GetBill, ListBills,
+  ListPaymentMethods, ListTaxConfigs,
 } = require("../managerControllers/billingController");
 
 router.get("/create/:data", CreateBill);
@@ -17,5 +18,7 @@ router.get("/payment/:data", RecordPayment);
 router.get("/cancel/:data", CancelBill);
 router.get("/get/:data", GetBill);
 router.get("/list/:data", ListBills);
+router.get("/payment-methods/:data", ListPaymentMethods);
+router.get("/tax-configs/:data", ListTaxConfigs);
 
 module.exports = router;

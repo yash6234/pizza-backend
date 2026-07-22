@@ -93,4 +93,18 @@ const Summary = async (req, res) => {
   }
 };
 
-module.exports = { CreateExpense, ListExpenses, Summary };
+const ListExpenseCategories = async (req, res) => {
+  try {
+    logger.info("List Expense Categories request received from Manager");
+    const result = await validateManagerRequest(req, res);
+    if (result.error) return res.status(result.status).json({ message: result.message });
+
+    const categories = await ExpenseCategory.find({ delete: false, active: true }).sort({ name: 1 }).lean();
+    return res.status(200).json({ message: "Expense categories fetched successfully", data: encryptData(categories) });
+  } catch (error) {
+    logger.error(`ListExpenseCategories error: ${error.message}`);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+module.exports = { CreateExpense, ListExpenses, Summary, ListExpenseCategories };
