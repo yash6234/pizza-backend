@@ -61,7 +61,8 @@ const Login = async (req, res) => {
     logger.info("Login Completed Successfully");
   } catch (error) {
     logger.error(`Login error: ${error.message}`);
-    res.status(500).json({ message: "Error logging in", error: error.message });
+    const status = /not configured|Decryption failed|Missing encrypted/i.test(error.message) ? 400 : 500;
+    res.status(status).json({ message: "Error logging in", error: error.message });
   }
 };
 
@@ -98,7 +99,8 @@ const LoginApp = async (req, res) => {
     logger.info("Login Completed Successfully");
   } catch (error) {
     logger.error(`Login error: ${error.message}`);
-    res.status(500).json({ message: "Error logging in", error: error.message });
+    const status = /not configured|Decryption failed|Missing encrypted/i.test(error.message) ? 400 : 500;
+    res.status(status).json({ message: "Error logging in", error: error.message });
   }
 };
 

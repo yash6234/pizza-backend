@@ -1,5 +1,22 @@
 const winston = require("winston");
-require("winston-mongodb");
+
+const transports = [
+  new winston.transports.Console(),
+  new winston.transports.File({ filename: "logs/app.log" }),
+];
+
+if (process.env.DB_URL) {
+  require("winston-mongodb");
+  transports.push(
+    new winston.transports.MongoDB({
+      level: "info",
+      db: process.env.DB_URL,
+      collection: "logs",
+      tryReconnect: true,
+      format: winston.format.metadata(),
+    })
+  );
+}
 
 const logger = winston.createLogger({
   level: "info",
@@ -9,17 +26,7 @@ const logger = winston.createLogger({
       return `${timestamp} [${level.toUpperCase()}]: ${message}`;
     })
   ),
-  transports: [
-    new winston.transports.Console(),
-    new winston.transports.File({ filename: "logs/app.log" }),
-    new winston.transports.MongoDB({
-      level: "info",
-      db: process.env.DB_URL,
-      collection: "logs",
-      tryReconnect: true,
-      format: winston.format.metadata(),
-    }),
-  ],
+  transports,
 });
 
 module.exports = { logger };
